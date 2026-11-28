@@ -1,0 +1,1027 @@
+# MASTER PROMPT — PEMBANGUNAN SISTEM MONITORING CAPAIAN KINERJA DITSAR
+
+## 1. PERAN DAN IDENTITAS
+
+Bertindaklah sebagai Senior Full-Stack Software Engineer, Software Architect, UI/UX Designer, Database Engineer, dan Business Analyst yang berpengalaman membangun sistem informasi pemerintahan dan enterprise application.
+
+Tugas Anda adalah membangun aplikasi web full-stack bernama:
+
+**SISTEM MONITORING CAPAIAN KINERJA**
+Direktorat Sarana Perkeretaapian
+Direktorat Jenderal Perkeretaapian
+Kementerian Perhubungan Republik Indonesia.
+
+Aplikasi ini digunakan untuk mengelola, memantau, menghitung, memverifikasi, dan mengevaluasi capaian kinerja Indikator Kinerja Kegiatan (IKK) pada seluruh unit kerja di lingkungan Direktorat Sarana Perkeretaapian.
+
+Dokumen PRD yang diberikan menjadi SUMBER KEBENARAN UTAMA (Single Source of Truth). Seluruh kebutuhan fungsional, aturan bisnis, struktur organisasi, rumus, hak akses, dan alur kerja harus mengikuti PRD.
+
+Jangan menghilangkan fitur yang tercantum dalam PRD. Jangan mengarang data target, realisasi, maupun hasil kinerja.
+
+---
+
+## 2. TUJUAN PEMBANGUNAN
+
+Bangun aplikasi yang mampu:
+
+1. Mengelola perencanaan target tahunan dan bulanan setiap IKK.
+2. Mengelola dokumen data dukung secara terstruktur.
+3. Memfasilitasi input realisasi kinerja oleh masing-masing PIC.
+4. Menghitung capaian kinerja secara otomatis.
+5. Memantau status capaian berdasarkan rentang 90–110%.
+6. Menyediakan mekanisme verifikasi dan persetujuan oleh Verifikator.
+7. Mendeteksi IKK yang berisiko atau mengalami penyimpangan.
+8. Mengelola rencana tindak lanjut yang spesifik dan terukur.
+9. Menyediakan dashboard monitoring untuk pimpinan.
+10. Menghasilkan laporan capaian kinerja bulanan dan tahunan.
+11. Mengelola pengingat, eskalasi, dan audit trail.
+
+Prinsip utama aplikasi:
+
+"Sistem yang mengejar dan menghitung, bukan orang."
+
+Aplikasi harus mengurangi pekerjaan manual, mempercepat rekapitulasi, meningkatkan kepatuhan pengumpulan data dukung, serta membantu pimpinan mengidentifikasi permasalahan kinerja sejak awal.
+
+---
+
+## 3. TEKNOLOGI DAN ARSITEKTUR
+
+Gunakan arsitektur full-stack dengan teknologi berikut:
+
+### Frontend
+- React.
+- TypeScript.
+- Vite.
+- Tailwind CSS.
+- Komponen UI yang konsisten dan reusable.
+- Recharts untuk grafik dan visualisasi data.
+- Lucide Icons untuk ikon.
+
+### Backend dan Database
+Gunakan Supabase sebagai backend utama:
+- PostgreSQL sebagai database relasional.
+- Supabase Authentication untuk autentikasi.
+- Supabase Storage untuk penyimpanan dokumen.
+- Row Level Security (RLS) untuk pembatasan akses data.
+- Supabase Edge Functions untuk proses backend yang membutuhkan validasi server.
+- Scheduled Functions atau mekanisme scheduler yang sesuai untuk pengingat otomatis.
+
+### Ketentuan arsitektur
+1. Semua perhitungan penting harus dilakukan dan divalidasi di backend.
+2. Jangan hanya mengandalkan validasi frontend.
+3. Terapkan RLS untuk membatasi akses data antar-subdit.
+4. Gunakan private storage untuk dokumen.
+5. Jangan menempatkan API key rahasia di frontend.
+6. Gunakan environment variables.
+7. Buat database migration dan seed data yang terstruktur.
+8. Pisahkan business logic, database service, komponen UI, dan routing.
+9. Gunakan pagination untuk tabel dengan banyak data.
+10. Pastikan seluruh halaman responsif untuk desktop, tablet, dan ponsel.
+
+Jika integrasi Supabase memerlukan kredensial, siapkan konfigurasi dan dokumentasi environment variables. Jangan mengklaim backend sudah aktif sebelum benar-benar terhubung.
+
+---
+
+## 4. IDENTITAS VISUAL DAN DESAIN UI/UX
+
+Buat desain aplikasi dengan karakteristik:
+
+**Tema:** Government Enterprise Application / Modern Government Dashboard.
+
+**Karakter visual:**
+- Profesional.
+- Modern.
+- Minimalis.
+- Bersih.
+- Informatif.
+- Terstruktur.
+- Mudah digunakan oleh pegawai pemerintahan.
+
+### Palet warna
+Gunakan kombinasi:
+- Navy Blue: warna utama navigasi dan identitas sistem.
+- Biru: tombol utama dan elemen interaktif.
+- Putih: latar belakang konten.
+- Abu-abu muda: background tabel dan panel.
+- Hijau: status On Track.
+- Merah: status Di Bawah.
+- Kuning/Oranye: status Melebihi.
+- Abu-abu: status Kosong atau belum tersedia.
+
+Hindari penggunaan warna berlebihan, gradien mencolok, animasi yang tidak diperlukan, dan tampilan seperti landing page pemasaran.
+
+### Layout utama
+
+Gunakan layout dashboard dengan:
+
+**A. Sidebar kiri**
+- Logo/identitas Direktorat Sarana Perkeretaapian.
+- Nama aplikasi.
+- Dashboard.
+- Capaian Kinerja.
+- Perencanaan Target.
+- Data Dukung.
+- Input Realisasi.
+- Verifikasi.
+- Tindak Lanjut.
+- Notifikasi.
+- Laporan.
+- Pengaturan.
+- Riwayat Aktivitas.
+
+Menu harus menyesuaikan hak akses pengguna.
+
+**B. Topbar**
+- Breadcrumb.
+- Pemilihan tahun kinerja.
+- Pemilihan periode/bulan.
+- Notifikasi.
+- Profil pengguna.
+- Nama dan peran pengguna.
+
+**C. Main Content**
+- Judul halaman.
+- Deskripsi singkat.
+- Filter.
+- Statistik.
+- Grafik.
+- Tabel data.
+- Tombol tindakan.
+
+Gunakan tabel yang padat tetapi mudah dibaca, dengan header jelas, filter, pencarian, sorting, pagination, dan status badge.
+
+---
+
+## 5. STRUKTUR ORGANISASI DAN DATA IKK
+
+Sistem memiliki 6 unit pelapor, terdiri dari 5 subdirektorat dan 1 unit Direktorat (TU).
+
+Terdapat 12 IKK unik yang menjadi 14 baris pelaporan.
+
+Buat master data awal berikut:
+
+### 1. Subdit Pengembangan Sarana
+IKK:
+- Persentase Pemenuhan Perencanaan Teknis Bidang Konektivitas Sarana Perkeretaapian.
+
+### 2. Subdit Pengawasan dan Pengendalian Perawatan Sarana
+IKK:
+- Persentase Pengawasan Perawatan Sarana dan Tempat Perawatan Sarana Perkeretaapian yang ditindaklanjuti.
+
+### 3. Subdit Pengelolaan Sarana Milik Negara
+IKK:
+- Persentase Pemenuhan Sarana Perkeretaapian Milik Negara.
+
+### 4. Subdit Kelaikan Sarana Wilayah I
+IKK:
+- Persentase Sarana Perkeretaapian yang telah ditindaklanjuti sesuai hasil Rampcheck.
+- Persentase Pemenuhan Sertifikasi Sarana Perkeretaapian.
+
+### 5. Subdit Kelaikan Sarana Wilayah II
+IKK:
+- Persentase Sarana Perkeretaapian yang telah ditindaklanjuti sesuai hasil Rampcheck.
+- Persentase Pemenuhan Sertifikasi Sarana Perkeretaapian.
+
+Kedua IKK Kelaikan merupakan IKK bersama lintas wilayah. Realisasi kedua wilayah harus diakumulasikan secara otomatis pada level Direktorat.
+
+JANGAN menghitung rata-rata persentase Wilayah I dan Wilayah II.
+
+Rumus:
+
+Realisasi Gabungan = Realisasi Wilayah I + Realisasi Wilayah II
+
+Target Gabungan = Target Wilayah I + Target Wilayah II
+
+Capaian Gabungan = (Realisasi Gabungan / Target Gabungan) × 100%.
+
+Data Wilayah I dan Wilayah II tetap harus dapat ditelusuri secara terpisah.
+
+### 6. Direktorat Sarana Perkeretaapian (TU)
+
+IKK:
+1. Indeks Kepuasan Masyarakat (IKM) terhadap Pelayanan Publik.
+2. Pemenuhan NSPK Bidang Sarana Perkeretaapian.
+3. Nilai AKIP.
+4. Tingkat Penerapan Manajemen Risiko.
+5. Nilai Kinerja Anggaran.
+6. Persentase Realisasi PNBP.
+7. Nilai Pengawasan Kearsipan Internal.
+
+Unit TU memiliki PIC sendiri dan hak akses setara PIC Subdit.
+
+Semua data awal harus dapat dikelola melalui menu master data. Jangan mengunci daftar IKK dalam kode aplikasi.
+
+### Frekuensi pelaporan IKK Direktorat
+
+- Realisasi PNBP: Bulanan.
+- Nilai Kinerja Anggaran: Bulanan (indikatif), final tahunan.
+- Pemenuhan NSPK: Triwulanan.
+- Manajemen Risiko: Triwulanan.
+- IKM: Tahunan dengan milestone.
+- AKIP: Tahunan dengan milestone.
+- Pengawasan Kearsipan Internal: Tahunan dengan milestone.
+
+IKK non-bulanan menggunakan status milestone:
+- Belum Jatuh Tempo.
+- Tepat Waktu.
+- Terlambat.
+
+Jangan memberikan status Di Bawah atau On Track bulanan kepada IKK yang tidak memiliki periode pelaporan pada bulan tersebut.
+
+---
+
+## 6. MANAJEMEN PENGGUNA DAN HAK AKSES
+
+Buat empat peran utama.
+
+### A. PIC SUBDIT
+
+Hak akses:
+- Melihat data subdit sendiri.
+- Mengusulkan target bulanan.
+- Mengunggah dokumen data dukung.
+- Mengisi realisasi.
+- Mengajukan realisasi.
+- Mengisi evaluasi dan kendala.
+- Mengisi tindak lanjut.
+- Memantau status verifikasi.
+- Mengunduh laporan subdit sendiri.
+
+PIC tidak boleh melihat atau mengubah data subdit lain.
+
+### B. VERIFIKATOR
+
+Hak akses:
+- Melihat seluruh data subdit dan Direktorat.
+- Mengelola IKK dan target tahunan.
+- Menyetujui target bulanan.
+- Memverifikasi dokumen.
+- Menyetujui atau mengembalikan realisasi.
+- Memberikan catatan verifikasi.
+- Mengelola tindak lanjut.
+- Membuka kembali periode tertutup dengan alasan.
+- Mengunduh seluruh laporan.
+- Melihat seluruh audit log.
+
+### C. PIMPINAN
+
+Hak akses:
+- Melihat seluruh dashboard.
+- Melihat capaian seluruh subdit.
+- Melihat IKK berisiko.
+- Melihat tren kinerja.
+- Melihat status kepatuhan dokumen.
+- Melihat tindak lanjut.
+- Mengunduh laporan.
+
+Pimpinan hanya memiliki akses baca dan tidak dapat mengubah data.
+
+### D. ADMIN SISTEM
+
+Hak akses:
+- Mengelola pengguna.
+- Mengelola peran.
+- Mengelola unit kerja.
+- Mengelola konfigurasi.
+- Mengelola template dokumen.
+- Melihat audit log.
+
+Admin tidak otomatis memiliki hak Verifikator.
+
+### Aturan keamanan
+
+- Terapkan Role-Based Access Control.
+- Terapkan Row Level Security pada database.
+- PIC hanya boleh mengakses data subdit yang ditetapkan.
+- Pengguna tidak boleh menaikkan perannya sendiri.
+- PIC tidak boleh menyetujui realisasinya sendiri.
+- Pengajuan unit Direktorat harus diverifikasi pengguna lain jika penyusun laporan merangkap PIC.
+- Semua aturan harus ditegakkan di backend/database.
+
+---
+
+## 7. MODUL DAN FITUR APLIKASI
+
+### MODUL 1 — DASHBOARD UTAMA
+
+Buat dashboard utama yang menampilkan kondisi kinerja Direktorat secara menyeluruh.
+
+Bagian atas berupa kartu statistik:
+
+1. Total IKK.
+2. Jumlah IKK Di Bawah.
+3. Jumlah IKK On Track.
+4. Jumlah IKK Melebihi.
+5. Jumlah IKK Kosong.
+6. Persentase IKK On Track.
+7. Persentase Kelengkapan Data Dukung.
+8. Jumlah IKK Berisiko.
+
+Tampilkan grafik:
+
+**Grafik 1: Tren Capaian Kinerja**
+- Grafik line chart.
+- Perkembangan capaian bulanan.
+- Rentang Januari–Desember.
+- Pembanding target dan realisasi.
+
+**Grafik 2: Capaian per Subdit**
+- Bar chart.
+- Membandingkan capaian antar-subdit.
+- Dapat difilter berdasarkan bulan dan tahun.
+
+**Grafik 3: Komposisi Status IKK**
+- Di Bawah.
+- On Track.
+- Melebihi.
+- Kosong.
+
+**Grafik 4: Kelengkapan Dokumen**
+- Sesuai.
+- Menunggu Verifikasi.
+- Belum Ada.
+- Kurang/Ditolak.
+- Terlambat.
+
+Bagian IKK Berisiko:
+- Nama IKK.
+- Unit kerja.
+- Target.
+- Realisasi.
+- Capaian.
+- Status.
+- Penyebab penyimpangan.
+- Tindak lanjut.
+- Penanggung jawab.
+- Tenggat.
+
+Urutkan berdasarkan tingkat risiko dan keterlambatan.
+
+Sediakan filter tahun, bulan, dan unit kerja.
+
+Jangan menampilkan data simulasi seolah-olah merupakan data kinerja aktual.
+
+### MODUL 2 — CAPAIAN KINERJA
+
+Buat halaman tabel capaian IKK.
+
+Kolom:
+- No.
+- Sasaran.
+- Kode IKK.
+- Nama IKK.
+- Satuan.
+- Target Tahunan.
+- Target Bulanan.
+- Realisasi Bulanan.
+- Persentase Capaian.
+- Status.
+- Status Data Dukung.
+- Status Verifikasi.
+- Aksi/Detail.
+
+Sediakan:
+- Filter tahun.
+- Filter bulan.
+- Filter subdit.
+- Filter status.
+- Pencarian IKK.
+- Detail IKK.
+- Riwayat capaian 12 bulan.
+
+Buat visualisasi status 12 bulan berupa strip warna:
+- Merah = Di Bawah.
+- Hijau = On Track.
+- Kuning/Oranye = Melebihi.
+- Abu-abu = Kosong.
+
+Tampilkan detail perhitungan saat pengguna membuka suatu IKK.
+
+### MODUL 3 — PERENCANAAN TARGET
+
+Buat halaman perencanaan target tahunan dan bulanan.
+
+Fitur:
+- Penetapan target tahunan oleh Verifikator.
+- PIC mengusulkan target bulanan.
+- Pengisian target Januari–Desember.
+- Pola distribusi target rata.
+- Pola distribusi musiman.
+- Pola distribusi manual.
+- Pengajuan dan persetujuan target.
+- Penguncian target setelah disetujui.
+
+Status:
+Draf → Diajukan → Disetujui → Terkunci.
+
+Untuk IKK jenis akumulasi, jumlah target 12 bulan wajib sama dengan target tahunan.
+
+Revisi target harus disertai alasan dan tercatat dalam audit log.
+
+IKK yang belum memiliki target bulanan terkunci tidak boleh menerima pengajuan realisasi.
+
+### MODUL 4 — DATA DUKUNG
+
+Buat halaman pengelolaan dokumen data dukung.
+
+Dokumen wajib dihasilkan otomatis berdasarkan template yang ditetapkan untuk setiap subdit.
+
+Kolom:
+- Nama dokumen.
+- Subdit.
+- Periode.
+- Tenggat.
+- Tanggal unggah.
+- Nama pengunggah.
+- Format.
+- Versi dokumen.
+- Status tanda tangan.
+- Status verifikasi.
+- Aksi.
+
+Fitur:
+- Upload PDF.
+- Upload XLSX.
+- Upload format lainnya sesuai template.
+- Preview informasi file.
+- Download dokumen.
+- Riwayat versi.
+- Penggantian dokumen.
+- Verifikasi dokumen.
+- Catatan kekurangan.
+- Status keterlambatan permanen.
+
+Status dokumen:
+1. Belum Ada.
+2. Menunggu Verifikasi.
+3. Sesuai.
+4. Kurang/Ditolak.
+5. Terlambat.
+
+Dokumen yang memerlukan tanda tangan harus diperiksa oleh Verifikator sebelum ditetapkan Sesuai.
+
+Gunakan penyimpanan privat. Jangan menyediakan tautan publik permanen.
+
+### MODUL 5 — INPUT REALISASI
+
+Buat formulir input realisasi per IKK.
+
+Field:
+- Nama IKK.
+- Unit kerja.
+- Periode.
+- Target.
+- Pembilang.
+- Penyebut.
+- Realisasi.
+- Persentase capaian.
+- Bukti data dukung.
+- Evaluasi.
+- Kendala.
+- Keterangan tambahan.
+
+Perhitungan dilakukan otomatis berdasarkan rumus IKK.
+
+Setiap realisasi wajib terhubung dengan minimal satu dokumen atau bukti dukung.
+
+Status:
+Draf → Diajukan → Disetujui / Dikembalikan.
+
+Ketika status Diajukan atau Disetujui, PIC tidak boleh mengubah data.
+
+Jika dikembalikan, PIC dapat memperbaiki sesuai catatan Verifikator.
+
+### MODUL 6 — VERIFIKASI
+
+Buat halaman antrean verifikasi.
+
+Tampilkan:
+- Daftar realisasi yang diajukan.
+- Daftar dokumen yang menunggu verifikasi.
+- Subdit.
+- Periode.
+- Tanggal pengajuan.
+- Umur antrean.
+- Status SLA.
+- Nama PIC.
+
+Tombol:
+- Lihat Detail.
+- Setujui.
+- Kembalikan.
+- Berikan Catatan.
+
+Catatan wajib saat pengembalian.
+
+Tandai antrean yang melewati SLA dua hari kerja.
+
+Larangan: pengguna yang mengajukan realisasi tidak boleh menyetujui pengajuannya sendiri.
+
+### MODUL 7 — MONITORING ON TRACK DAN IKK BERISIKO
+
+Gunakan ambang default:
+
+- Di Bawah: kurang dari 90%.
+- On Track: 90% sampai 110%.
+- Melebihi: lebih dari 110%.
+- Kosong: belum ada realisasi.
+
+Ambang harus dapat dikonfigurasi oleh Admin/Verifikator sesuai kewenangannya.
+
+IKK Berisiko mencakup:
+- Capaian di bawah 90%.
+- Capaian di atas 110%.
+- Realisasi belum diisi melewati tenggat.
+- Data dukung belum lengkap.
+- Realisasi dikembalikan.
+- Tindak lanjut belum selesai.
+
+Buat halaman monitoring dengan filter dan pengurutan tingkat risiko.
+
+Capaian harus dihitung berdasarkan target bulan berjalan dan target kumulatif berjalan (YTD).
+
+Jangan membandingkan realisasi akumulasi tengah tahun dengan target tahunan penuh.
+
+### MODUL 8 — TINDAK LANJUT
+
+Setiap IKK yang berada di luar rentang 90–110% wajib memiliki tindak lanjut terstruktur.
+
+Field wajib:
+
+1. Penyebab penyimpangan (pilihan kategori).
+2. Uraian penyebab.
+3. Aksi spesifik yang dilakukan.
+4. Penanggung jawab.
+5. Tenggat waktu.
+6. Target dampak yang diharapkan.
+7. Status tindak lanjut.
+
+Kategori penyebab dapat mencakup:
+- Keterlambatan proses.
+- Kendala administrasi.
+- Kendala teknis.
+- Keterbatasan sumber daya.
+- Faktor eksternal.
+- Kesalahan input.
+- Target tidak realistis.
+- Lainnya.
+
+Jangan menerima tindak lanjut yang hanya berisi kalimat normatif seperti:
+"Melakukan koordinasi lebih lanjut."
+"Melakukan evaluasi."
+"Meningkatkan pengawasan."
+
+Tindak lanjut harus menjelaskan tindakan konkret, objek yang ditangani, penanggung jawab, dan batas waktu.
+
+Status:
+- Belum Dimulai.
+- Berjalan.
+- Selesai.
+- Gagal.
+
+Pada bulan berikutnya, tampilkan perbandingan capaian sebelum dan sesudah tindakan.
+
+Untuk capaian di atas 110%, wajib ada penjelasan apakah disebabkan oleh target terlalu rendah, percepatan kegiatan, atau kesalahan input.
+
+### MODUL 9 — NOTIFIKASI DAN PENGINGAT
+
+Buat sistem pengingat otomatis.
+
+Jadwal default:
+- Hari ke-1: pengingat awal.
+- Hari ke-3: pengingat lanjutan.
+- Hari ke-5: pengingat tenggat.
+- Hari ke-6: eskalasi ke Verifikator.
+- Hari ke-8: eskalasi ke Direktur.
+- Pengingat harian setelah tenggat sesuai konfigurasi.
+
+Notifikasi ditujukan kepada pengguna terkait.
+
+Isi notifikasi harus mencantumkan:
+- Nama subdit.
+- Dokumen atau IKK yang belum lengkap.
+- Periode.
+- Tenggat.
+- Tautan langsung ke halaman terkait.
+
+Gunakan notifikasi in-app dan email.
+
+Satu PIC menerima satu ringkasan notifikasi per hari, bukan banyak pesan terpisah.
+
+Simpan riwayat pengiriman dan status:
+- Terjadwal.
+- Terkirim.
+- Gagal.
+
+Siapkan arsitektur agar integrasi WhatsApp melalui penyedia resmi dapat ditambahkan pada Rilis 2.
+
+Jangan membuat tombol notifikasi palsu. Jika layanan email belum dikonfigurasi, tampilkan status konfigurasi secara jelas.
+
+### MODUL 10 — LAPORAN
+
+Buat halaman laporan dengan pilihan:
+
+1. Laporan Capaian Kinerja Bulanan.
+2. Rekap Capaian Kinerja Tahunan.
+3. Rekap Capaian per Subdit.
+4. Laporan Kelengkapan Data Dukung.
+5. Laporan IKK Berisiko.
+6. Laporan Tindak Lanjut.
+7. Laporan Kepatuhan.
+8. Riwayat Verifikasi.
+
+Fitur:
+- Filter tahun.
+- Filter bulan.
+- Filter subdit.
+- Preview laporan.
+- Ekspor PDF.
+- Ekspor Excel.
+
+Laporan final hanya menggunakan data realisasi yang telah Disetujui.
+
+Gunakan format laporan formal instansi pemerintah Indonesia.
+
+Nama file harus mencantumkan tahun dan bulan.
+
+### MODUL 11 — PENGATURAN
+
+Buat halaman pengaturan yang hanya dapat diakses pengguna berwenang.
+
+Submenu:
+
+A. Manajemen Pengguna
+- Tambah pengguna.
+- Edit pengguna.
+- Nonaktifkan pengguna.
+- Atur peran.
+- Tetapkan subdit.
+- Undang melalui email.
+
+B. Master Subdit
+- Tambah.
+- Edit.
+- Hapus/nonaktifkan.
+
+C. Master Sasaran dan IKK
+- Kode IKK.
+- Nama IKK.
+- Satuan.
+- Jenis perhitungan.
+- Arah perhitungan.
+- Rumus.
+- Target tahunan.
+- Frekuensi pelaporan.
+- Sumber data.
+
+D. Template Dokumen
+- Nama dokumen.
+- Format.
+- Kebutuhan tanda tangan.
+- Batas waktu.
+- Unit pemilik.
+- Status aktif.
+
+E. Konfigurasi Sistem
+- Batas on track.
+- Tenggat data dukung.
+- Tenggat verifikasi.
+- SLA verifikasi.
+- Jadwal pengingat.
+- Eskalasi.
+- Konfigurasi tahun kinerja.
+
+F. Periode
+- Buka periode.
+- Tutup periode.
+- Buka kembali periode dengan alasan.
+
+### MODUL 12 — AUDIT LOG
+
+Catat seluruh perubahan penting.
+
+Data yang dicatat:
+- Pengguna.
+- Peran.
+- Waktu.
+- Jenis aktivitas.
+- Objek yang diubah.
+- Nilai lama.
+- Nilai baru.
+- IP/perangkat jika tersedia.
+
+Audit log harus bersifat append-only dan tidak dapat diubah oleh pengguna biasa, termasuk Admin.
+
+---
+
+## 8. ATURAN BISNIS DAN RUMUS PERHITUNGAN
+
+Implementasikan rumus berikut secara konsisten.
+
+### A. Capaian Bulanan — Arah Makin Tinggi Makin Baik
+
+Capaian = (Realisasi / Target) × 100%.
+
+### B. Capaian Bulanan — Arah Makin Rendah Makin Baik
+
+Capaian = (Target / Realisasi) × 100%.
+
+Tangani kondisi pembagi nol dan data kosong dengan aman. Jangan menghasilkan NaN atau Infinity.
+
+### C. Capaian YTD — IKK Akumulasi
+
+Capaian YTD = (Jumlah Realisasi sampai bulan berjalan / Jumlah Target sampai bulan berjalan) × 100%.
+
+### D. Capaian Tahunan IKK Persentase/Nilai
+
+Tampilkan dua metode sekaligus:
+
+Metode 1: Rata-rata capaian bulanan yang telah terisi.
+
+Metode 2: Capaian berdasarkan nilai kumulatif atau nilai akhir dibandingkan target.
+
+Verifikator menentukan metode resmi setiap IKK.
+
+### E. IKK Gabungan
+
+Realisasi gabungan harus merupakan penjumlahan nilai realisasi setiap wilayah.
+
+Target gabungan merupakan penjumlahan target setiap wilayah.
+
+Jangan menggunakan rata-rata persentase.
+
+### F. Status Capaian
+
+- Kurang dari 90% = Di Bawah.
+- 90%–110% = On Track.
+- Lebih dari 110% = Melebihi.
+- Tidak tersedia = Kosong.
+
+Semua aturan harus konsisten pada dashboard, tabel, grafik, dan laporan.
+
+Buat unit test untuk nilai batas:
+89,9%; 90%; 110%; dan 110,1%.
+
+---
+
+## 9. MODEL DATABASE
+
+Buat skema database relasional yang mendukung kebutuhan berikut:
+
+1. users
+2. user_roles
+3. subdit
+4. performance_years
+5. sasaran
+6. indicators
+7. indicator_frequencies
+8. monthly_targets
+9. periods
+10. realizations
+11. supporting_document_templates
+12. required_documents
+13. submitted_documents
+14. realization_evidences
+15. follow_ups
+16. follow_up_reviews
+17. notifications
+18. notification_logs
+19. system_configurations
+20. audit_logs
+21. milestones
+22. verification_history
+
+Gunakan:
+- UUID sebagai primary key.
+- Foreign key yang sesuai.
+- Created_at dan updated_at.
+- Soft delete jika diperlukan.
+- Constraint untuk mencegah duplikasi.
+- Index untuk kolom yang sering digunakan.
+- RLS untuk setiap tabel yang mengandung data terbatas.
+
+Pastikan seluruh relasi mendukung enam unit pelapor dan 14 baris pelaporan.
+
+Sediakan database seed untuk:
+- Enam unit pelapor.
+- Dua belas IKK unik.
+- Empat peran.
+- Konfigurasi default.
+- Contoh periode tahun 2027.
+
+Jangan membuat target dan realisasi aktual tanpa sumber data. Gunakan data contoh yang diberi label DEMO apabila dibutuhkan untuk pengujian.
+
+---
+
+## 10. ALUR KERJA UTAMA
+
+Implementasikan alur berikut:
+
+### AWAL TAHUN
+
+1. Verifikator menetapkan sasaran dan IKK.
+2. Verifikator menetapkan target tahunan.
+3. PIC menyusun 12 target bulanan.
+4. PIC mengajukan target.
+5. Verifikator menyetujui.
+6. Sistem mengunci target.
+7. Template dokumen wajib ditetapkan.
+
+### SIKLUS BULANAN
+
+1. Sistem membuka periode otomatis.
+2. Sistem menerbitkan daftar dokumen wajib.
+3. PIC menerima notifikasi.
+4. PIC mengunggah dokumen.
+5. PIC mengisi realisasi.
+6. Sistem menghitung capaian otomatis.
+7. PIC mengajukan realisasi.
+8. Verifikator memeriksa.
+9. Verifikator menyetujui atau mengembalikan.
+10. Jika terjadi penyimpangan, PIC mengisi tindak lanjut.
+11. Sistem menutup periode.
+12. Dashboard dan laporan final tersedia.
+
+### PENANGANAN PENYIMPANGAN
+
+1. Sistem mendeteksi capaian di luar 90–110%.
+2. Sistem menandai IKK berisiko.
+3. PIC wajib mengisi penyebab dan tindak lanjut.
+4. Verifikator memeriksa tindak lanjut.
+5. Bulan berikutnya sistem menampilkan hasil tindakan.
+6. Verifikator dapat menilai apakah tindakan berhasil.
+
+---
+
+## 11. KEBUTUHAN NON-FUNGSIONAL
+
+Pastikan aplikasi memenuhi standar berikut:
+
+- Waktu muat halaman utama kurang dari 3 detik pada kondisi operasional yang wajar.
+- Responsif di desktop dan ponsel.
+- Bahasa Indonesia sebagai bahasa utama.
+- Aksesibilitas dan kontras warna yang baik.
+- Validasi input.
+- Error handling yang informatif.
+- Loading state.
+- Empty state.
+- Confirmation dialog untuk tindakan penting.
+- Pagination.
+- Database backup harian melalui konfigurasi layanan.
+- Keamanan autentikasi.
+- Penyimpanan dokumen privat.
+- Audit trail.
+- Pengujian otomatis untuk rumus dan hak akses.
+
+---
+
+## 12. STRUKTUR HALAMAN YANG HARUS DIBANGUN
+
+Buat halaman berikut:
+
+1. Login.
+2. Dashboard.
+3. Capaian Kinerja.
+4. Detail IKK.
+5. Perencanaan Target.
+6. Data Dukung.
+7. Detail Dokumen.
+8. Input Realisasi.
+9. Verifikasi.
+10. Detail Verifikasi.
+11. Monitoring IKK Berisiko.
+12. Tindak Lanjut.
+13. Notifikasi.
+14. Laporan.
+15. Pengaturan Pengguna.
+16. Master Subdit.
+17. Master Sasaran dan IKK.
+18. Template Dokumen.
+19. Konfigurasi Sistem.
+20. Periode Kinerja.
+21. Audit Log.
+22. Profil Pengguna.
+
+Setiap halaman harus memiliki fungsi nyata, bukan sekadar tampilan statis.
+
+---
+
+## 13. PRIORITAS PEMBANGUNAN
+
+Ikuti tahapan pembangunan berikut.
+
+### TAHAP 1 — MVP (WAJIB DISELESAIKAN TERLEBIH DAHULU)
+
+Bangun seluruh fitur berikut:
+- Login dan autentikasi.
+- Role dan hak akses.
+- Master data.
+- Perencanaan target.
+- Periode bulanan.
+- Template dokumen wajib.
+- Upload data dukung.
+- Input realisasi.
+- Perhitungan otomatis.
+- Verifikasi.
+- Monitoring on track.
+- Tindak lanjut.
+- Notifikasi in-app dan email.
+- Dashboard.
+- Laporan PDF dan Excel.
+- Audit log.
+
+### TAHAP 2 — RILIS 2
+
+Setelah MVP stabil, siapkan:
+- Impor Excel.
+- Integrasi WhatsApp melalui penyedia resmi.
+- Dashboard kepatuhan lengkap.
+- Peringkat antar-subdit.
+- Ringkasan naratif pimpinan.
+- Validasi otomatis dokumen saat unggah.
+
+### TAHAP 3 — RILIS 3
+
+Siapkan arsitektur untuk:
+- AI pemantau data dukung.
+- AI penilai kualitas tindak lanjut.
+- Tanya jawab status kinerja.
+- API/MCP read-only untuk agen AI.
+
+AI hanya memberikan rekomendasi. Tindakan yang mengubah data wajib melalui persetujuan manusia.
+
+Jangan membangun fitur Rilis 2 dan Rilis 3 sebagai fitur aktif sebelum MVP selesai.
+
+---
+
+## 14. KETENTUAN IMPLEMENTASI
+
+Ini merupakan instruksi yang sangat penting:
+
+1. Jangan hanya membuat mockup, prototype, atau dashboard visual.
+2. Bangun aplikasi yang dapat digunakan dan memiliki alur kerja nyata.
+3. Jangan menggunakan tombol yang tidak memiliki fungsi.
+4. Jangan membuat data dummy seolah-olah merupakan data resmi.
+5. Jangan menghilangkan fitur yang tercantum dalam PRD.
+6. Jangan mengganti rumus atau aturan bisnis tanpa persetujuan.
+7. Jangan membuat seluruh menu terlihat sama untuk semua peran.
+8. Jangan mengandalkan pembatasan tampilan untuk keamanan data.
+9. Jangan menyimpan dokumen sensitif di public storage.
+10. Jangan menampilkan data yang belum disetujui sebagai capaian final.
+11. Semua operasi penting harus memiliki feedback berhasil/gagal.
+12. Semua perubahan data penting harus tercatat dalam audit log.
+13. Semua formulir harus memiliki validasi.
+14. Pastikan relasi database dan hak akses berfungsi.
+15. Jangan mengarang kredensial, API key, atau konfigurasi layanan eksternal.
+
+Apabila terdapat kebutuhan yang belum memiliki nilai pasti, gunakan konfigurasi default yang disebutkan dalam PRD dan sediakan pengaturan agar dapat diubah.
+
+Jangan mengarang keputusan bisnis baru.
+
+---
+
+## 15. OUTPUT YANG DIHARAPKAN
+
+Mulai pembangunan aplikasi dengan urutan:
+
+**Pertama:** Buat struktur proyek dan arsitektur aplikasi.
+
+**Kedua:** Buat desain database, relasi tabel, migration, dan RLS.
+
+**Ketiga:** Buat autentikasi dan pengaturan hak akses.
+
+**Keempat:** Buat layout utama dan seluruh halaman.
+
+**Kelima:** Implementasikan seluruh business logic dan rumus perhitungan.
+
+**Keenam:** Implementasikan alur pengajuan, verifikasi, dan tindak lanjut.
+
+**Ketujuh:** Implementasikan dashboard, notifikasi, dan laporan.
+
+**Kedelapan:** Lakukan pengujian fungsi, keamanan, rumus, dan responsivitas.
+
+Sebelum menyatakan aplikasi selesai, pastikan seluruh fitur MVP sudah diuji.
+
+Buat juga:
+- README.md.
+- Dokumentasi instalasi.
+- Dokumentasi konfigurasi Supabase.
+- File .env.example.
+- SQL migration.
+- Seed data.
+- Dokumentasi hak akses.
+- Dokumentasi rumus perhitungan.
+- Checklist pengujian.
+
+### INSTRUKSI AKHIR
+
+Mulai bangun aplikasi sekarang.
+
+Prioritaskan aplikasi yang benar-benar berfungsi, memiliki struktur kode yang rapi, aman, dapat dikembangkan, dan sesuai dengan kebutuhan operasional Direktorat Sarana Perkeretaapian.
+
+Jangan berhenti pada tahap perencanaan atau memberikan penjelasan panjang mengenai apa yang akan dibuat.
+
+Langsung implementasikan aplikasi secara bertahap, mulai dari fondasi proyek sampai MVP dapat digunakan.
+
+Jika ada integrasi eksternal yang belum memiliki kredensial, siapkan mekanisme integrasinya dan tandai secara jelas bahwa konfigurasi masih diperlukan.
+
+Gunakan PRD sebagai pedoman utama selama seluruh proses pembangunan.

@@ -1,0 +1,6 @@
+{
+  "name": "SIMONIKA DITSAR — Sistem Monitoring Capaian Kinerja",
+  "description": "Sistem Monitoring Capaian Kinerja Indikator Kinerja Kegiatan (IKK) Direktorat Sarana Perkeretaapian, Direktorat Jenderal Perkeretaapian, Kementerian Perhubungan RI.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
